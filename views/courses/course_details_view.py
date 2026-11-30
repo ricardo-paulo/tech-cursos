@@ -45,9 +45,6 @@ class CourseDetailsView(QWidget):
         page_title = QLabel("DETALHES DO CURSO")
         page_title.setStyleSheet("font-size: 16px; font-weight: 800; letter-spacing: 0.6px; color: #18181B;")
 
-        explore_btn = make_nav_pill("🔍  Explorar")
-        explore_btn.clicked.connect(self.go_back.emit)
-
         self.heart_btn = QPushButton("♥")
         self.heart_btn.setObjectName("HeartBtn")
         self.heart_btn.setCursor(QCursor(Qt.PointingHandCursor))
@@ -57,7 +54,6 @@ class CourseDetailsView(QWidget):
         top_layout.addSpacing(8)
         top_layout.addWidget(page_title)
         top_layout.addStretch()
-        top_layout.addWidget(explore_btn)
         top_layout.addSpacing(8)
         top_layout.addWidget(self.heart_btn)
         root.addWidget(topbar)

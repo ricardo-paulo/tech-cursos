@@ -22,12 +22,14 @@ from views.widgets import AccordionCard, make_nav_pill
 
 class CourseAccessView(QWidget):
     go_home = Signal()
+    go_my_courses = Signal()
     lesson_toggled = Signal(int, bool)
-    watch_lesson = Signal(str)
+    watch_lesson = Signal(str, str, str, int, int)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("RootPage")
+        self._lesson_checkboxes: dict[int, QCheckBox] = {}
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -42,7 +44,7 @@ class CourseAccessView(QWidget):
         back_btn = QPushButton("<")
         back_btn.setObjectName("BackBtn")
         back_btn.setCursor(QCursor(Qt.PointingHandCursor))
-        back_btn.clicked.connect(self.go_home.emit)
+        back_btn.clicked.connect(self.go_my_courses.emit)
 
         title = QLabel("Meus cursos")
         title.setStyleSheet("font-size: 17px; font-weight: 700; color: #18181B;")
@@ -50,6 +52,7 @@ class CourseAccessView(QWidget):
         nav_home = make_nav_pill("🏠  Início")
         nav_home.clicked.connect(self.go_home.emit)
         nav_courses = make_nav_pill("📖  Meus cursos", active=True)
+        nav_courses.clicked.connect(self.go_my_courses.emit)
         nav_profile = make_nav_pill("👤  Perfil")
 
         top_layout.addWidget(back_btn)
@@ -147,6 +150,7 @@ class CourseAccessView(QWidget):
         lessons_layout = QVBoxLayout(lessons_container)
         lessons_layout.setContentsMargins(12, 4, 4, 4)
         lessons_layout.setSpacing(10)
+        self._lesson_checkboxes = {}
 
         for lesson in lessons:
             row = QHBoxLayout()
@@ -155,19 +159,36 @@ class CourseAccessView(QWidget):
             cb = QCheckBox(f"{lesson.title} ({lesson.duration_minutes} min)")
             cb.setChecked(lesson.lesson_id in completed_ids)
             cb.toggled.connect(lambda checked, lid=lesson.lesson_id: self.lesson_toggled.emit(lid, checked))
+            self._lesson_checkboxes[lesson.lesson_id] = cb
             row.addWidget(cb, 1)
 
             if lesson.video_url:
                 watch_btn = QPushButton("▶ Assistir")
                 watch_btn.setObjectName("WatchBtn")
                 watch_btn.setCursor(QCursor(Qt.PointingHandCursor))
-                watch_btn.clicked.connect(lambda _=False, url=lesson.video_url: self.watch_lesson.emit(url))
+                watch_btn.clicked.connect(
+                    lambda _=False, url=lesson.video_url, course_name=course.name,
+                    lesson_name=lesson.title, duration=lesson.duration_minutes,
+                    lesson_id=lesson.lesson_id:
+                    self.watch_lesson.emit(url, course_name, lesson_name, duration, lesson_id)
+                )
                 row.addWidget(watch_btn)
 
             lessons_layout.addLayout(row)
 
         self.mod_lessons.set_custom_widget(lessons_container)
         self.update_progress(progress_pct)
+
+    def update_lesson_completion(self, lesson_id: int, completed: bool) -> None:
+        checkbox = self._lesson_checkboxes.get(lesson_id)
+        if checkbox is None or checkbox.isChecked() == completed:
+            return
+
+        was_blocked = checkbox.blockSignals(True)
+        try:
+            checkbox.setChecked(completed)
+        finally:
+            checkbox.blockSignals(was_blocked)
 
     def update_progress(self, pct: int):
         self.progress_bar.setValue(pct)

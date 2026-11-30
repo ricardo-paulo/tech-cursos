@@ -19,6 +19,8 @@ from views.home.home_view import HomeView
 from views.login.login_view import LoginView
 from views.student.confirmation_view import ConfirmationView
 from views.student.course_access_view import CourseAccessView
+from views.student.my_courses_view import MyCoursesView
+from views.student.video_player_view import VideoPlayerView
 
 
 class TechCursosWindow(QMainWindow):
@@ -28,17 +30,14 @@ class TechCursosWindow(QMainWindow):
         self.resize(1240, 800)
         self.setMinimumSize(980, 660)
 
-        # 1. Repositórios
         user_repo = UserRepository()
         course_repo = CourseRepository()
         registry_repo = RegistryRepository()
 
-        # 2. Serviços
         user_service = UserService(user_repo)
         course_service = CourseService(course_repo)
         registry_service = RegistryService(registry_repo)
 
-        # 3. Views
         self.stack = QStackedWidget()
         self.setCentralWidget(self.stack)
 
@@ -48,6 +47,8 @@ class TechCursosWindow(QMainWindow):
         self.checkout_view = CheckoutView()
         self.confirmation_view = ConfirmationView()
         self.access_view = CourseAccessView()
+        self.my_courses_view = MyCoursesView()
+        self.video_player_view = VideoPlayerView()
 
         for view in (
             self.login_view,
@@ -56,10 +57,11 @@ class TechCursosWindow(QMainWindow):
             self.checkout_view,
             self.confirmation_view,
             self.access_view,
+            self.my_courses_view,
+            self.video_player_view,
         ):
             self.stack.addWidget(view)
 
-        # 4. Controllers
         self.login_controller = LoginController(self.login_view, user_service)
         self.course_controller = CourseController(
             home_view=self.home_view,
@@ -70,18 +72,19 @@ class TechCursosWindow(QMainWindow):
         self.student_controller = StudentController(
             confirmation_view=self.confirmation_view,
             access_view=self.access_view,
+            my_courses_view=self.my_courses_view,
+            video_player_view=self.video_player_view,
             course_service=course_service,
             registry_service=registry_service,
         )
 
-        # 5. Roteamento entre Controllers e Telas
         self.login_controller.authenticated.connect(self._on_user_authenticated)
 
         self.course_controller.open_home_requested.connect(lambda: self.stack.setCurrentWidget(self.home_view))
         self.course_controller.open_details_requested.connect(lambda: self.stack.setCurrentWidget(self.details_view))
         self.course_controller.open_checkout_requested.connect(lambda: self.stack.setCurrentWidget(self.checkout_view))
         self.course_controller.purchase_finalized.connect(self.student_controller.confirm_enrollment)
-        self.course_controller.open_my_courses_requested.connect(self.student_controller.open_active_course)
+        self.course_controller.open_my_courses_requested.connect(self.student_controller.open_my_courses)
         self.course_controller.logout_requested.connect(self._on_logout)
 
         self.student_controller.open_confirmation_requested.connect(
@@ -89,6 +92,12 @@ class TechCursosWindow(QMainWindow):
         )
         self.student_controller.open_access_requested.connect(
             lambda: self.stack.setCurrentWidget(self.access_view)
+        )
+        self.student_controller.open_my_courses_requested.connect(
+            lambda: self.stack.setCurrentWidget(self.my_courses_view)
+        )
+        self.student_controller.open_video_requested.connect(
+            lambda: self.stack.setCurrentWidget(self.video_player_view)
         )
         self.student_controller.open_home_requested.connect(
             lambda: self.stack.setCurrentWidget(self.home_view)

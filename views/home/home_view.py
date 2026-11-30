@@ -1,6 +1,6 @@
 from typing import List
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import (
     QFrame,
@@ -29,6 +29,10 @@ class HomeView(QWidget):
         super().__init__(parent)
         self.setObjectName("RootPage")
         self._only_under_100 = False
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(300)
+        self._search_timer.timeout.connect(self._emit_search)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -47,41 +51,27 @@ class HomeView(QWidget):
         brand_texts.setSpacing(0)
         brand_title = QLabel("Tech Cursos")
         brand_title.setStyleSheet("font-size: 20px; font-weight: 800; color: #6155F5;")
-        # brand_sub = QLabel("Cursos de informática")
-        # brand_sub.setStyleSheet("font-size: 12px; color: #6155F5;")
         brand_texts.addWidget(brand_title)
-        # brand_texts.addWidget(brand_sub)
         brand_wrap.addLayout(brand_texts)
         top_layout.addLayout(brand_wrap)
         top_layout.addStretch()
 
         nav_home = make_nav_pill("🏠  Início", active=True)
-        nav_explore = make_nav_pill("🔍  Explorar")
-        nav_explore.clicked.connect(lambda: self.search_input.setFocus())
 
-        agenda_wrap = QWidget()
-        agenda_layout = QHBoxLayout(agenda_wrap)
-        agenda_layout.setContentsMargins(0, 0, 0, 0)
-        agenda_layout.setSpacing(0)
-        nav_agenda = make_nav_pill("📅  Agenda")
-        nav_agenda.setStyleSheet("padding-right: 0px;")
+        my_courses_wrap = QWidget()
+        my_courses_layout = QHBoxLayout(my_courses_wrap)
+        my_courses_layout.setContentsMargins(0, 0, 0, 0)
+        my_courses_layout.setSpacing(0)
+        nav_agenda = make_nav_pill("📖  Meus cursos")
         nav_agenda.clicked.connect(self.go_my_courses.emit)
-        self.badge_lbl = QLabel("1")
-        self.badge_lbl.setAlignment(Qt.AlignCenter)
-        self.badge_lbl.setFixedSize(18, 18)
-        self.badge_lbl.setStyleSheet(
-            "background-color: #B80D57; color: #FFFFFF; font-size: 10px; "
-            "font-weight: 700; border-radius: 9px;"
-        )
-        agenda_layout.addWidget(nav_agenda)
-        agenda_layout.addWidget(self.badge_lbl, 0, Qt.AlignTop)
+
+        my_courses_layout.addWidget(nav_agenda)
 
         nav_profile = make_nav_pill("👤  Sair")
         nav_profile.clicked.connect(self.logout_requested.emit)
 
         top_layout.addWidget(nav_home)
-        top_layout.addWidget(nav_explore)
-        top_layout.addWidget(agenda_wrap)
+        top_layout.addWidget(my_courses_wrap)
         top_layout.addWidget(nav_profile)
         top_layout.addStretch()
 
@@ -116,17 +106,10 @@ class HomeView(QWidget):
         self.search_input = QLineEdit()
         self.search_input.setObjectName("SearchInput")
         self.search_input.setPlaceholderText("Buscar cursos...")
-        self.search_input.textChanged.connect(self._emit_search)
-
-        self.filter_btn = QPushButton("☰")
-        self.filter_btn.setObjectName("FilterBtn")
-        self.filter_btn.setToolTip("Filtrar cursos até R$ 100,00")
-        self.filter_btn.setCursor(QCursor(Qt.PointingHandCursor))
-        self.filter_btn.clicked.connect(self._toggle_filter)
+        self.search_input.textChanged.connect(self._schedule_search)
 
         search_layout.addWidget(search_icon)
         search_layout.addWidget(self.search_input, 1)
-        search_layout.addWidget(self.filter_btn)
         inner_layout.addWidget(search_bar)
 
         title_row = QHBoxLayout()
@@ -165,6 +148,9 @@ class HomeView(QWidget):
 
     def _emit_search(self):
         self.search_changed.emit(self.search_input.text(), self._only_under_100)
+
+    def _schedule_search(self):
+        self._search_timer.start()
 
     def display_courses(self, courses: List[Course]):
         while self.grid_layout.count():

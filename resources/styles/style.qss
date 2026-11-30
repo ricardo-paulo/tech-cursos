@@ -211,6 +211,49 @@ QFrame#ModulesContainer {
     border-radius: 18px;
 }
 
+QFrame#VideoSurface {
+    background-color: #000000;
+    border: 1px solid #F0E6E8;
+    border-radius: 16px;
+}
+
+QFrame#VideoControls {
+    background-color: #FFFFFF;
+    border: 1px solid #F0E6E8;
+    border-radius: 14px;
+}
+
+QPushButton#VideoControlBtn, QPushButton#VideoFullscreenBtn {
+    background-color: #F6ECEE;
+    color: #4B4547;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+QPushButton#VideoControlBtn:hover, QPushButton#VideoFullscreenBtn:hover {
+    background-color: #ECDCE0;
+}
+
+QPushButton#VideoControlBtn:disabled, QPushButton#VideoFullscreenBtn:disabled {
+    color: #9CA3AF;
+}
+
+QSlider#VideoVolume::groove:horizontal {
+    height: 5px;
+    background-color: #E5E7EB;
+    border-radius: 2px;
+}
+
+QSlider#VideoVolume::handle:horizontal {
+    width: 14px;
+    margin: -5px 0;
+    background-color: #B80D57;
+    border-radius: 7px;
+}
+
 QProgressBar#CourseProgress {
     background-color: #C7C9CE;
     border: none;

@@ -16,6 +16,7 @@ from resources.icons.vector_assets import CheckmarkBadge
 
 class ConfirmationView(QWidget):
     go_course_access = Signal()
+    go_my_courses = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -103,7 +104,7 @@ class ConfirmationView(QWidget):
         btn_my_courses.setObjectName("SecondaryBtn")
         btn_my_courses.setCursor(QCursor(Qt.PointingHandCursor))
         btn_my_courses.setMinimumHeight(48)
-        btn_my_courses.clicked.connect(self.go_course_access.emit)
+        btn_my_courses.clicked.connect(self.go_my_courses.emit)
 
         actions.addWidget(btn_access, 1)
         actions.addWidget(btn_my_courses, 1)

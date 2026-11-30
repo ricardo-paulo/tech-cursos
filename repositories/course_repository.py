@@ -47,10 +47,23 @@ class CourseRepository:
         return [c for c in self._local_courses if c.active]
 
     def get_course_by_id(self, course_id: int) -> Optional[Course]:
-        for course in self.list_active_courses():
-            if course.course_id == course_id:
-                return course
-        return None
+        if self._client:
+            try:
+                resp = (
+                    self._client.table("curso")
+                    .select("*")
+                    .eq("id_curso", course_id)
+                    .limit(1)
+                    .execute()
+                )
+                if resp.data:
+                    courses = [Course.from_dict(row) for row in resp.data]
+                    self._enrich_visual_defaults(courses)
+                    return courses[0]
+            except Exception as exc:
+                print(f"[CourseRepository] Erro Supabase em get_course_by_id: {exc}")
+
+        return next((course for course in self._local_courses if course.course_id == course_id), None)
 
     def list_lessons_by_course(self, course_id: int) -> List[Lesson]:
         if self._client:
