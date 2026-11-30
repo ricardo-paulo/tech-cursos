@@ -1,0 +1,19 @@
+Package: tech-cursos
+Version: @VERSION@
+Section: education
+Priority: optional
+Architecture: amd64
+Depends: libc6 (>= 2.35), libstdc++6, libgcc-s1, libglib2.0-0 | libglib2.0-0t64,
+ libdbus-1-3, libfontconfig1, libfreetype6, libx11-6, libx11-xcb1, libxcb1,
+ libxcb-cursor0, libxcb-glx0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1,
+ libxcb-randr0, libxcb-render0, libxcb-render-util0, libxcb-shape0,
+ libxcb-shm0, libxcb-sync1, libxcb-xfixes0, libxcb-xinerama0, libxcb-xkb1,
+ libxkbcommon0, libxkbcommon-x11-0, libxcomposite1, libxcursor1, libxdamage1,
+ libxext6, libxfixes3, libxi6, libxrandr2, libxrender1, libxtst6, libxss1,
+ libxshmfence1, libsm6, libice6, libnss3, libnspr4, libssl3 | libssl3t64,
+ libatk1.0-0 | libatk1.0-0t64, libatk-bridge2.0-0 | libatk-bridge2.0-0t64,
+ libatspi2.0-0 | libatspi2.0-0t64, libcups2 | libcups2t64,
+ libasound2 | libasound2t64, libdrm2, libgbm1, libgl1, libegl1
+Maintainer: Tech Cursos
+Description: Plataforma desktop de cursos de informática
+ Aplicativo desktop Tech Cursos com reprodução de aulas por vídeo.

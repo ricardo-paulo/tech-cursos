@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -9,9 +10,23 @@ _client_instance: Optional[Client] = None
 _initialized: bool = False
 
 
+def _local_env_path() -> Path:
+    if not getattr(sys, "frozen", False):
+        return Path(__file__).resolve().parent.parent / ".env"
+
+    if sys.platform == "win32":
+        appdata = os.environ.get("APPDATA")
+        config_root = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
+        return config_root / "Tech Cursos" / ".env"
+
+    xdg_config_home = os.environ.get("XDG_CONFIG_HOME")
+    config_root = Path(xdg_config_home) if xdg_config_home else Path.home() / ".config"
+    return config_root / "tech-cursos" / ".env"
+
+
 def _load_local_env() -> None:
-    """Carrega um arquivo .env na raiz do projeto sem depender de bibliotecas externas."""
-    env_path = Path(__file__).resolve().parent.parent / ".env"
+    """Carrega configurações locais do projeto ou da pasta do usuário instalado."""
+    env_path = _local_env_path()
     if not env_path.exists():
         return
 

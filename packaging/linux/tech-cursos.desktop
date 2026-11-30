@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Tech Cursos
+Comment=Plataforma de cursos de informática
+Exec=tech-cursos
+Icon=tech-cursos
+Categories=Education;Network;
+Terminal=false

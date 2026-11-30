@@ -1,6 +1,6 @@
 # Trabalho - Tech Cursos
 
-A proposta do projeto é com base o protótipo mobile do app Tech Cursos, desenvolvido no Figma, criar a versão para Desktop (Windows e Linux) do Tech Cursos com adaptações e melhorias conforme necessário.
+A proposta do projeto é com base no protótipo mobile do app Tech Cursos, desenvolvido no Figma, criar a versão para Desktop (Windows e Linux) do Tech Cursos com adaptações e melhorias conforme necessário.
 
 # Integrantes
 
@@ -167,6 +167,49 @@ está aberta. A sessão persistente não tem um prazo fixo definido pelo código
 ela pode ser encerrada pelo usuário, revogada ou limitada pelas políticas de
 sessão configuradas no Supabase.
 
+## Gerar instaladores
+
+Os instaladores x86_64 são gerados em runners nativos por meio do workflow
+`.github/workflows/build-installers.yml`, manualmente ou ao enviar uma tag
+como `v1.0.0`; os arquivos gerados ficam nos artefatos da execução do GitHub
+Actions. Para gerar manualmente, instale as dependências de
+`requirements-build.txt` e execute
+`python -m PyInstaller --noconfirm --clean --distpath dist --workpath build packaging/tech-cursos.spec`. A pasta `resources` é incluída no aplicativo; o
+arquivo `.env` e outros segredos não são empacotados.
+
+No Windows, compile `packaging/windows/tech-cursos.iss` com o Inno Setup 6,
+passando a versão, por exemplo, `iscc /DAppVersion=1.0.0 packaging\windows\tech-cursos.iss` (crie antes a pasta `artifacts` se ainda
+não existir). O instalador usa
+`C:\Program Files\Tech Cursos` como destino inicial e apresenta a página para
+o usuário escolher outro diretório. A instalação requer permissão de
+administrador.
+
+No Linux, em um runner Ubuntu 22.04 x86_64, execute
+`APP_VERSION=1.0.0 bash packaging/linux/build-deb.sh` para criar o `.deb` e
+`APP_VERSION=1.0.0 bash packaging/linux/build-appimage.sh` para criar o AppImage.
+Os pacotes Linux requerem glibc 2.35 ou superior (por exemplo, Ubuntu 22.04
+ou posterior).
+O pacote Debian instala os arquivos em `/opt/tech-cursos` e cria o lançador em
+`/usr/bin/tech-cursos`; o gerenciador de pacotes administra esses caminhos.
+O AppImage é portátil: o usuário pode guardá-lo e executá-lo de uma pasta à
+sua escolha. A execução pode depender de bibliotecas gráficas do sistema e,
+em alguns ambientes, do FUSE.
+
+Para configurar o Supabase em uma instalação, defina `SUPABASE_URL` e
+`SUPABASE_KEY` no ambiente do processo ou crie um `.env` fora da pasta de
+instalação. O caminho de configuração do usuário é
+`%APPDATA%\Tech Cursos\.env` no Windows e
+`$XDG_CONFIG_HOME/tech-cursos/.env` no Linux (por padrão,
+`~/.config/tech-cursos/.env`). Na execução a partir do código-fonte, continua
+sendo lido o `.env` da raiz do projeto. Use somente uma chave pública/anon do
+Supabase no aplicativo cliente; nunca distribua uma chave `service_role`.
+O conteúdo esperado do arquivo é:
+
+```
+SUPABASE_URL=https://seu-projeto.supabase.co
+SUPABASE_KEY=sua-chave-publica-anon
+```
+
 # Tarefas
 
 - [x]  Criar documentação e planejamento iniciais.
@@ -176,3 +219,12 @@ sessão configuradas no Supabase.
 - [x]  Fazer primeiro commit.
 - [x]  Criar canal no YouTube para hospedagem dos vídeos não listados.
 - [x]  Criar e configurar projeto no Supabase.
+- [ ]  Criar todos os vídeos dos 4 cursos.
+    - [ ]  Gerar os vídeos do curso Dominando o Uso de IA.
+    - [ ]  Gerar os vídeos do curso Desmistificando Estrutura de Dados.
+    - [ ]  Gerar os vídeos do curso Programação com Python.
+    - [ ]  Gerar os vídeos do curso Produtividade digital.
+
+## Opcionais
+
+- [x]  Criar instalador da aplicação para Windows e Linux.
