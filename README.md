@@ -172,10 +172,18 @@ sessão configuradas no Supabase.
 Os instaladores x86_64 são gerados em runners nativos por meio do workflow
 `.github/workflows/build-installers.yml`, manualmente ou ao enviar uma tag
 como `v1.0.0`; os arquivos gerados ficam nos artefatos da execução do GitHub
-Actions. Para gerar manualmente, instale as dependências de
-`requirements-build.txt` e execute
-`python -m PyInstaller --noconfirm --clean --distpath dist --workpath build packaging/tech-cursos.spec`. A pasta `resources` é incluída no aplicativo; o
-arquivo `.env` e outros segredos não são empacotados.
+Actions. Para gerar manualmente, configure `SUPABASE_URL` e
+`SUPABASE_PUBLISHABLE_KEY` no ambiente, instale as dependências de
+`requirements-build.txt`, execute `python packaging/write_public_config.py` e
+depois o PyInstaller com `packaging/tech-cursos.spec`. A pasta `resources` é
+incluída no aplicativo; o arquivo `.env` e outros segredos não são empacotados.
+
+Antes de executar o workflow, cadastre `SUPABASE_URL` e
+`SUPABASE_PUBLISHABLE_KEY` em **Settings > Secrets and variables > Actions >
+Variables** no GitHub. A chave `sb_publishable_` é pública e é incluída no
+aplicativo para que o usuário não precise criar um `.env`. O workflow falha se
+essas variáveis não estiverem configuradas ou se a chave não tiver o prefixo
+esperado. Nunca use `sb_secret_` ou `service_role` no aplicativo cliente.
 
 No Windows, compile `packaging/windows/tech-cursos.iss` com o Inno Setup 6,
 passando a versão, por exemplo, `iscc /DAppVersion=1.0.0 packaging\windows\tech-cursos.iss` (crie antes a pasta `artifacts` se ainda
@@ -192,18 +200,18 @@ O pacote Debian instala os arquivos em `/opt/tech-cursos` e cria o lançador em
 `/usr/bin/tech-cursos`; o gerenciador de pacotes administra esses caminhos.
 
 Para configurar o Supabase em uma instalação, defina `SUPABASE_URL` e
-`SUPABASE_KEY` no ambiente do processo ou crie um `.env` fora da pasta de
-instalação. O caminho de configuração do usuário é
-`%APPDATA%\Tech Cursos\.env` no Windows e
-`$XDG_CONFIG_HOME/tech-cursos/.env` no Linux (por padrão,
-`~/.config/tech-cursos/.env`). Na execução a partir do código-fonte, continua
-sendo lido o `.env` da raiz do projeto. Use somente uma chave pública/anon do
-Supabase no aplicativo cliente; nunca distribua uma chave `service_role`.
-O conteúdo esperado do arquivo é:
+`SUPABASE_PUBLISHABLE_KEY` no ambiente ou em um `.env` de desenvolvimento. Na
+execução a partir do código-fonte, o app continua lendo o `.env` da raiz do
+projeto; os instaladores já levam a configuração publicável criada pelo
+workflow. Um `.env` do usuário, se existir, pode substituir essa configuração.
+Para manter compatibilidade com o `.env` local existente, o app também aceita
+`SUPABASE_KEY` se `SUPABASE_PUBLISHABLE_KEY` não estiver definido.
+Use somente uma chave `sb_publishable_` no aplicativo cliente; nunca distribua
+uma chave `sb_secret_` ou `service_role`. O conteúdo esperado do arquivo é:
 
 ```
 SUPABASE_URL=https://seu-projeto.supabase.co
-SUPABASE_KEY=sua-chave-publica-anon
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_sua-chave-publica
 ```
 
 # Tarefas

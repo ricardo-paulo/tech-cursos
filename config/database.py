@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 from pathlib import Path
@@ -25,23 +26,39 @@ def _local_env_path() -> Path:
 
 
 def _load_local_env() -> None:
-    """Carrega configurações locais do projeto ou da pasta do usuário instalado."""
+    """Carrega configurações locais e a configuração pública incluída no pacote."""
     env_path = _local_env_path()
-    if not env_path.exists():
+    if env_path.exists():
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+    bundled_config = (
+        Path(__file__).resolve().parent.parent / "resources" / "supabase_config.json"
+    )
+    if not bundled_config.exists():
         return
 
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+    config = json.loads(bundled_config.read_text(encoding="utf-8"))
+    if not isinstance(config, dict):
+        raise ValueError("A configuração pública empacotada do Supabase é inválida.")
+
+    for key in ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"):
+        value = config.get(key)
+        if value is not None:
+            if not isinstance(value, str):
+                raise ValueError(f"O valor de {key} na configuração empacotada é inválido.")
+            os.environ.setdefault(key, value.strip())
 
 
 def get_supabase_client() -> Optional[Client]:
     """
-    Retorna o cliente singleton do Supabase configurado por SUPABASE_URL e SUPABASE_KEY.
-    Se não configurado, retorna None para permitir execução em modo offline/local.
+    Retorna o cliente singleton configurado pela URL e chave publicável do Supabase.
+    Sem configuração, os repositórios podem usar dados locais limitados, mas a
+    autenticação não fica disponível.
     """
     global _client_instance, _initialized
 
@@ -50,7 +67,9 @@ def get_supabase_client() -> Optional[Client]:
 
     _load_local_env()
     url = os.getenv("SUPABASE_URL", "").strip()
-    key = os.getenv("SUPABASE_KEY", "").strip()
+    key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
+    if not key:
+        key = os.getenv("SUPABASE_KEY", "").strip()
 
     if url and key:
         try:
@@ -63,7 +82,10 @@ def get_supabase_client() -> Optional[Client]:
             print(f"[Supabase] Falha ao conectar ({exc}). Usando modo local.")
             _client_instance = None
     else:
-        print("[Supabase] SUPABASE_URL/SUPABASE_KEY não definidas. Executando em modo local.")
+        print(
+            "[Supabase] SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY não definidas. "
+            "Autenticação e acesso remoto indisponíveis."
+        )
         _client_instance = None
 
     _initialized = True

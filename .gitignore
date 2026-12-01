@@ -35,6 +35,7 @@ MANIFEST
 *.spec
 !packaging/tech-cursos.spec
 /artifacts/
+/resources/supabase_config.json
 
 # Installer logs
 pip-log.txt

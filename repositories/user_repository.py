@@ -14,8 +14,9 @@ class UserRepository:
     def _require_client(self):
         if not self._client:
             raise RuntimeError(
-                "Supabase não configurado. Defina SUPABASE_URL e SUPABASE_KEY "
-                "no .env da configuração do usuário ou nas variáveis do ambiente."
+                "Supabase não configurado. Defina SUPABASE_URL e "
+                "SUPABASE_PUBLISHABLE_KEY na configuração do aplicativo "
+                "ou nas variáveis do ambiente."
             )
         return self._client
 
