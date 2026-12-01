@@ -185,15 +185,11 @@ o usuário escolher outro diretório. A instalação requer permissão de
 administrador.
 
 No Linux, em um runner Ubuntu 22.04 x86_64, execute
-`APP_VERSION=1.0.0 bash packaging/linux/build-deb.sh` para criar o `.deb` e
-`APP_VERSION=1.0.0 bash packaging/linux/build-appimage.sh` para criar o AppImage.
+`APP_VERSION=1.0.0 bash packaging/linux/build-deb.sh` para criar o `.deb`.
 Os pacotes Linux requerem glibc 2.35 ou superior (por exemplo, Ubuntu 22.04
 ou posterior).
 O pacote Debian instala os arquivos em `/opt/tech-cursos` e cria o lançador em
 `/usr/bin/tech-cursos`; o gerenciador de pacotes administra esses caminhos.
-O AppImage é portátil: o usuário pode guardá-lo e executá-lo de uma pasta à
-sua escolha. A execução pode depender de bibliotecas gráficas do sistema e,
-em alguns ambientes, do FUSE.
 
 Para configurar o Supabase em uma instalação, defina `SUPABASE_URL` e
 `SUPABASE_KEY` no ambiente do processo ou crie um `.env` fora da pasta de
