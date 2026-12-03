@@ -114,21 +114,8 @@ class CourseAccessView(QWidget):
         modules_layout.setSpacing(0)
 
         self.mod_lessons = AccordionCard("Conteúdos e aulas", icon_prefix="📄", standalone=False)
-        self.mod_materials = AccordionCard("Materiais de apoio", icon_prefix="⬇️", standalone=False)
 
-        self.mod_materials.set_bullet_items([
-            "Apostila completa em PDF",
-            "Checklist prático e modelos editáveis",
-            "Links recomendados pelo instrutor",
-        ])
-
-        for idx, mod in enumerate([self.mod_lessons, self.mod_materials]):
-            modules_layout.addWidget(mod)
-            if idx < 1:
-                divider = QFrame()
-                divider.setFixedHeight(1)
-                divider.setStyleSheet("background-color: #F2E8EA;")
-                modules_layout.addWidget(divider)
+        modules_layout.addWidget(self.mod_lessons)
 
         cols.addLayout(left_col, 1)
         cols.addWidget(modules_box, 1, Qt.AlignTop)
