@@ -223,11 +223,12 @@ SUPABASE_PUBLISHABLE_KEY=sb_publishable_sua-chave-publica
 - [x]  Fazer primeiro commit.
 - [x]  Criar canal no YouTube para hospedagem dos vídeos não listados.
 - [x]  Criar e configurar projeto no Supabase.
-- [ ]  Criar todos os vídeos dos 4 cursos.
-    - [ ]  Gerar os vídeos do curso Dominando o Uso de IA.
-    - [ ]  Gerar os vídeos do curso Desmistificando Estrutura de Dados.
-    - [ ]  Gerar os vídeos do curso Programação com Python.
-    - [ ]  Gerar os vídeos do curso Produtividade digital.
+- [x]  Criar todos os vídeos dos 4 cursos.
+    - [x]  Gerar os vídeos do curso Dominando o Uso de IA.
+    - [x]  Gerar os vídeos do curso Desmistificando Estrutura de Dados.
+    - [x]  Gerar os vídeos do curso Programação com Python.
+    - [x]  Gerar os vídeos do curso Produtividade digital.
+- [x]  Fazer upload dos vídeos para o Youtube e atualização dos links de acesso no banco de dados.
 
 ## Opcionais
 
